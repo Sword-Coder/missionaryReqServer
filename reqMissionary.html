@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSudI4qnu-Gs0oFY_U4j6MKQLe7wADK6Z8yMw&s" alt="World Missions">
+    <!-- Add this to your HTML <head> -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="/socket.io/socket.io.js"></script>
+    <title>Missionary Family Request</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: justify;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+            color: #333;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 1.8em;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1em;
+            background-color: #fdfdfd;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+            appearance: none; /* Remove default dropdown arrow */
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23666%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13.2-5.6H18.6c-5%200-9.3%201.8-13.2%205.6-3.9%203.9-5.6%208.2-5.6%2013.2%200%205%201.8%209.3%205.6%2013.2L143.2%20212c3.9%203.9%208.2%205.6%2013.2%205.6s9.3-1.8%2013.2-5.6L287%2095.8c3.9-3.9%205.6-8.2%205.6-13.2%200-5-1.8-9.3-5.6-13.2z%22%2F%3E%3C%2Fsvg%3E');
+            background-repeat: no-repeat;
+            background-position: right 15px top 50%;
+            background-size: 12px auto;
+            cursor: pointer;
+        }
+
+        select:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+        }
+
+        button {
+            width: 10%;
+            padding: 12px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            background-color: #004085;
+            transform: translateY(0);
+        }
+
+        #responseMessage {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            word-wrap: break-word;
+            text-align: left;
+            background-color: #e9ecef;
+            border: 1px solid #dee2e6;
+            color: #495057;
+            max-height: 200px; /* Limit height for long responses */
+            overflow-y: auto; /* Add scroll for overflow */
+        }
+
+        #responseMessage.success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+
+        #responseMessage.error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .input-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        }
+
+        .input-row select {
+        flex: 1;
+        width: auto; /* overrides the 100% in your main `select` rule */
+        }
+
+        .input-row button {
+        width: auto; /* override your button width of 10% */
+        padding: 10px 14px;
+        white-space: nowrap;
+        }
+
+        #missionaryFamilySelect {
+        font-family: monospace;
+        white-space: pre;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 10px;">
+        <img src="International Baptist Church.png" alt="Church Logo" style="height: 50px; object-fit: contain;" />
+        <h2 style="margin: 0; font-weight: 600; font-size: 1em; color: #2c3e50;">WORLD MISSIONS</h2>
+        </div>
+        <img src="new-theme.png" alt="Theme & Logo" style="width: 100%; max-width: 80%; height: auto; margin-bottom: 20px;" />
+
+        <div class="form-group">
+        <label for="missionaryFamilySelect">Missionary Family:</label>
+        <div style="display: flex; align-items: center; gap: 6px;">
+            <select id="missionaryFamilySelect" style="flex: 1;"></select>
+            <button id="requestButton" style="padding: 10px 12px; font-size: 1em; border: none; background-color: #007bff; color: white; border-radius: 6px; cursor: pointer;"><i class="fas fa-arrow-right"></i></button>
+        </div>
+        </div>
+
+        <h4 style="margin-bottom: 25px; text-align: center; text-indent: 5px;">Select a missionary family to show.</h4>
+
+        <div id="responseMessage">
+            <!-- Response will be displayed here -->
+        </div>
+        <div style="width: 100%; margin-top: 20px;" class="form-group">
+            <label for="previousRequestsSelect">Previous Requests:</label>
+            <select id="previousRequestsSelect" style="width: 100%;"></select>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+        const socket = io('http://ibcd.atentmaker.com:1302');
+
+        socket.on('update-missionary', (data) => {
+        console.log('Received update:', data);
+
+        const { familyDetails, numberOnQueue } = data;
+
+        // const updateMessage = `
+        //     <div style="padding: 10px; background-color: #dff0d8; border: 1px solid #3c763d; color: #3c763d; border-radius: 5px; margin-top: 15px;">
+        //         <strong>📣 A new family has been shown:</strong><br>
+        //         <strong>Family:</strong> ${familyDetails.missionaryFamily}<br>
+        //         <strong>Field:</strong> ${familyDetails.missionField}<br>
+        //         <strong># in Queue:</strong> ${numberOnQueue}
+        //     </div>
+        // `;
+
+        // You can show it in a dedicated notification container or reuse your existing one:
+        // responseMessageDiv.innerHTML = updateMessage;
+    });
+
+        function showToast(message) {
+        const toast = document.createElement('div');
+        toast.innerHTML = message;
+        toast.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #333;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 5px;
+            opacity: 0.9;
+            z-index: 9999;
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+        `;
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+            toast.remove();
+        }, 10000);
+    }
+
+    // In the socket listener:
+    socket.on('update-missionary', (data) => {
+        const { familyDetails, numberOnQueue } = data;
+        // showToast(`📢 ${familyDetails.missionaryFamily} is now on display (#${numberOnQueue})`);
+        showToast(`📢 ${familyDetails.missionaryFamily} is now on display!`);
+
+    });
+        // Assume the JSON data is available globally or fetched
+        // For this example, we'll embed it directly from your context
+        const missionaryData = {
+            "families": [
+                { "missionaryFamily": "ABETO", "familyMembers": { "1": { "name": "Michael", "birthdate": "October 14" }, "2": { "name": "Elisa", "birthdate": "June 10" }, "3": { "name": "Micha Eliel", "birthdate": "January 1" } }, "missionField": "UAE", "prayerRequests": { "1": "Pray for open doors for ministry in the UAE.", "2": "Pray for wisdom in cultural adaptation.", "3": "Pray for strong relationships with locals.", "4": "Pray for financial provision and health." }, "updates": { "1": "The Abeto family has successfully settled in the UAE and is making significant progress in their language studies. They have been actively connecting with local community groups and are beginning to build meaningful friendships, which is crucial for their ministry. Initial outreach efforts have been very positive, with several new contacts made and opportunities for deeper conversations emerging.", "2": "They are adjusting well to the climate and new routines, finding comfort in their new home. The children are also adapting quickly to their new schools and making friends, which has been a great encouragement to the family. They are thankful for the smooth transition and the welcoming spirit of the community.", "3": "Recently, they organized a community sports event that drew a diverse crowd, fostering goodwill and opening new avenues for interaction. This initiative allowed them to engage with many individuals who might not otherwise encounter their ministry. They are excited about the potential for future similar events.", "4": "Financial provision has been consistent, allowing them to focus fully on their mission without undue stress. They also report good health for the entire family, which is a blessing given the demands of cross-cultural work. They are grateful for the prayers and support that sustain them daily." }, "familyPhoto": "Abeto.png" },
+                { "missionaryFamily": "ALISAN", "familyMembers": { "1": { "name": "John Mark", "birthdate": "October 18" }, "2": { "name": "Cherrie Ann", "birthdate": "May 8" } }, "missionField": "TAIWAN", "prayerRequests": { "1": "Pray for effective language acquisition.", "2": "Pray for opportunities to share the Gospel.", "3": "Pray for their children's adjustment to school.", "4": "Pray for protection and spiritual strength." }, "updates": { "1": "The Alisan family is making excellent progress in their Mandarin studies, allowing them to engage more deeply with the local culture. They have started volunteering at a local community center, which has opened numerous doors for meaningful conversations and relationship-building. This has been a key strategy in connecting with the community.", "2": "Their children are enjoying their new school and have quickly made friends, which has eased the family's transition considerably. They recently hosted a successful cultural exchange event that brought together many locals and provided a platform for sharing their faith in a natural way. The family feels blessed by the warm reception they've received.", "3": "A new Bible study group has formed from their community connections, showing a genuine hunger for spiritual truth. They are diligently discipling these new seekers, helping them understand the foundations of faith. This growth is a direct answer to their prayers for open hearts.", "4": "Despite the busy schedule, the family reports feeling spiritually refreshed and protected. They have experienced God's strength in challenging moments and are thankful for His constant presence. This spiritual vitality fuels their passion for ministry." }, "familyPhoto": "Alisan.png" },
+                { "missionaryFamily": "ALTURA", "familyMembers": { "1": { "name": "Donato", "birthdate": "January 1" }, "2": { "name": "Gladys", "birthdate": "October 7" }, "3": { "name": "India Gwen", "birthdate": "August 3" }, "4": { "name": "Don Iram", "birthdate": "July 24" } }, "missionField": "INDIA", "prayerRequests": { "1": "Pray for divine appointments and receptive hearts.", "2": "Pray for health and resilience in challenging conditions.", "3": "Pray for the growth of new believers.", "4": "Pray for wisdom in ministry strategies." }, "updates": { "1": "The Altura family continues to see God work in powerful ways, with several individuals expressing genuine interest in the Gospel and asking for more information. They are actively involved in various community development projects, which are building trust and opening doors for spiritual conversations. These initiatives are proving to be very effective in reaching out to the community.", "2": "A new small group has recently started, focusing on discipleship and deeper biblical studies, and it's showing promising signs of growth. They are thankful for good health and resilience despite the demanding environment and the challenges that come with it. The family feels encouraged by the spiritual hunger they are encountering.", "3": "Several new believers have recently been baptized, marking significant milestones in their faith journeys and in the growth of the local church. These public declarations of faith are inspiring to the entire community. The family rejoices in every soul added to the Kingdom.", "4": "They have been seeking God's wisdom for new ministry strategies, particularly concerning outreach to unreached villages. A recent prayer retreat provided clear direction and renewed vision for their next steps. They are moving forward with confidence in God's leading." }, "familyPhoto": "Altura.png" },
+                { "missionaryFamily": "ANDRADA", "familyMembers": { "1": { "name": "Ryan", "birthdate": "September 1" }, "2": { "name": "Grace", "birthdate": "November 14" }, "3": { "name": "Naomi", "birthdate": "January 28" } }, "missionField": "SOUTH KOREA", "prayerRequests": { "1": "Pray for effective outreach to young people.", "2": "Pray for cultural understanding and sensitivity.", "3": "Pray for their family's well-being and spiritual growth.", "4": "Pray for strong partnerships with local churches." }, "updates": { "1": "The Andrada family is actively engaging with university students through popular English conversation classes, which serve as a natural bridge for spiritual discussions. They are diligently working on improving their cultural understanding and sensitivity, which has greatly enhanced their ability to connect with the local population. This intentional approach is fostering deeper relationships.", "2": "Their daughter Naomi is thriving in her new environment, enjoying school and making many new friends, which has been a blessing to the family. They recently participated in a successful joint outreach event with a local church, demonstrating the power of collaborative ministry and reaching a wider audience. The family is excited about the potential for future partnerships.", "3": "The family has been intentionally prioritizing spiritual growth through daily devotions and weekly family prayer times. They report a strong sense of unity and peace, even amidst the demands of ministry life. This focus on their spiritual well-being is foundational to their effectiveness.", "4": "Partnerships with local churches are strengthening, leading to more collaborative outreach initiatives and shared resources. They are seeing a growing desire among Korean believers to reach their own communities with the Gospel. This synergy is creating a powerful movement for Christ." }, "familyPhoto": "Andrada.png" },
+                { "missionaryFamily": "ANGELES", "familyMembers": { "1": { "name": "Aguinaldo", "birthdate": "February 20" }, "2": { "name": "Bel", "birthdate": "April 10" } }, "missionField": "THAILAND", "prayerRequests": { "1": "Pray for boldness in sharing the Gospel.", "2": "Pray for protection from spiritual opposition.", "3": "Pray for their family's unity and strength.", "4": "Pray for new disciples to be raised up." }, "updates": { "1": "The Angeles family is seeing significant fruit from their consistent evangelism efforts, with several individuals expressing a desire to learn more about Christ. They are diligently discipling a small group of new believers, helping them grow in their faith and understanding of the Bible. This foundational work is crucial for long-term impact.", "2": "They recently hosted a successful community event that attracted many locals and provided a wonderful opportunity for outreach and relationship-building. The family is deeply thankful for the unwavering support from their home church, which enables them to continue their vital ministry. This support is a constant source of encouragement.", "3": "Despite the challenges of cross-cultural ministry, the family reports a strong sense of unity and mutual support. They intentionally set aside time for family activities and spiritual reflection, which strengthens their bonds. This commitment to family unity is a powerful testimony.", "4": "Several new disciples have been raised up and are now actively sharing their faith with others, demonstrating a multiplying effect in the ministry. They are seeing a growing network of believers committed to reaching their own communities. This organic growth is a direct answer to prayer." }, "familyPhoto": "Angeles.png" },
+                { "missionaryFamily": "ARAÑA", "familyMembers": { "1": { "name": "Harry", "birthdate": "September 11" }, "2": { "name": "Nenita", "birthdate": "May 3" }, "3": { "name": "Stephen Jay", "birthdate": "February 17" }, "4": { "name": "Zyreen Mae", "birthdate": "January 27" }, "5": { "name": "Zhariah Jazmin", "birthdate": "September 1" } }, "missionField": "INDONESIA", "prayerRequests": { "1": "Pray for wisdom in navigating religious sensitivities.", "2": "Pray for health and safety in remote areas.", "3": "Pray for their children's education and spiritual development.", "4": "Pray for the spread of the Gospel in unreached villages." }, "updates": { "1": "The Araña family has been able to travel to several remote villages, sharing stories of hope and building trust with the local communities. They are diligently working on building strong relationships with local leaders, which is essential for sustainable ministry in this context. These relationships are opening doors for deeper engagement.", "2": "Their children are adapting remarkably well to homeschooling and actively participating in local activities, embracing the cultural experience. The family is seeing a growing interest in their message, with many individuals showing curiosity and openness to spiritual conversations. They are encouraged by the receptiveness they encounter.", "3": "The children's education is progressing well, with a focus on both academic and spiritual development. They are actively involved in local children's ministries, learning to serve and share their faith from a young age. This holistic approach to their upbringing is preparing them for future service.", "4": "Recent trips to unreached villages have yielded promising results, with several families expressing a desire to learn more about the Gospel. They are strategically planning follow-up visits and considering new ways to reach even more isolated communities. The family is praying for more workers to join them in this vast harvest field." }, "familyPhoto": "Araña.png" },
+                { "missionaryFamily": "ARMAH", "familyMembers": { "1": { "name": "Felix", "birthdate": "August 20" }, "2": { "name": "Rosalyn", "birthdate": "November 20" }, "3": { "name": "Lujean Rose", "birthdate": "March 7" }, "4": { "name": "Boydston Francisco", "birthdate": "November 12" }, "5": { "name": "Donald Francisco", "birthdate": "March 6" } }, "missionField": "GHANA", "prayerRequests": { "1": "Pray for effective leadership training.", "2": "Pray for the development of sustainable community projects.", "3": "Pray for their children's health and education.", "4": "Pray for revival among the youth." }, "updates": { "1": "The Armah family is actively involved in training local church leaders, equipping them with the tools and knowledge to effectively shepherd their congregations. Their community development initiatives are making a tangible difference in the lives of many, providing practical support and demonstrating God's love. These projects are fostering positive change.", "2": "Their children are excelling in school and enthusiastically participating in local activities, integrating well into the community. They recently organized a highly successful youth camp that saw many young people engage with the Gospel and commit to spiritual growth. The family is thrilled with the impact they are witnessing.", "3": "All family members are in good health, and the children are thriving in their educational pursuits, both academically and socially. They are thankful for the local support systems that contribute to their children's well-being. This stability allows the parents to focus on their ministry.", "4": "A powerful move of God is being witnessed among the youth, with many actively seeking spiritual truth and committing their lives to Christ. Youth-led initiatives are emerging, demonstrating a vibrant and growing faith among the younger generation. The Armah family is deeply encouraged by this spiritual awakening." }, "familyPhoto": "Armah.png" },
+                { "missionaryFamily": "ARTETA", "familyMembers": { "1": { "name": "Roy", "birthdate": "Februar 21" }, "2": { "name": "Rose", "birthdate": "February 20" }, "3": { "name": "Caleb Justin", "birthdate": "February 9" }, "4": { "name": "Courtney Lee", "birthdate": "October 22" }, "5": { "name": "Barun James", "birthdate": "March 27" }, "6": { "name": "Gilbert Paul", "birthdate": "October 21" } }, "missionField": "NEPAL", "prayerRequests": { "1": "Pray for resilience in the face of challenges.", "2": "Pray for open doors for ministry in restricted areas.", "3": "Pray for their children's spiritual and emotional well-being.", "4": "Pray for the growth of the underground church." }, "updates": { "1": "The Arteta family continues to serve faithfully, seeing small but significant breakthroughs in their ministry despite the challenging environment. They are finding creative and discreet ways to share the Gospel, demonstrating remarkable courage and resourcefulness. These efforts are bearing quiet fruit.", "2": "Their children are adjusting well to their new home and finding joy in their unique experiences, showing great resilience. They recently celebrated a baptism in a remote village, a powerful testament to God's work in a place where the Gospel is often met with resistance. This was a moment of great encouragement.", "3": "The children are growing spiritually and emotionally, adapting well to the unique cultural context and finding strength in their faith. They are actively involved in family ministry, contributing to the team's overall effectiveness. The parents are proud of their children's resilience and spiritual maturity.", "4": "Reports from the underground church indicate steady growth and increasing boldness among believers, despite ongoing persecution. New house churches are forming, and disciples are multiplying, demonstrating the unstoppable nature of God's Kingdom. The Arteta family is deeply encouraged by these testimonies of faith." }, "familyPhoto": "Arteta.png" },
+                { "missionaryFamily": "BALONZO", "familyMembers": { "1": { "name": "Leonides", "birthdate": "January 8" }, "2": { "name": "Myra", "birthdate": "October 13" }, "3": { "name": "Nathan", "birthdate": "November 25" }, "4": { "name": "Nahum", "birthdate": "June 28" } }, "missionField": "INDONESIA", "prayerRequests": { "1": "Pray for wisdom in discipling new believers.", "2": "Pray for protection from spiritual attacks.", "3": "Pray for their children's growth in faith.", "4": "Pray for effective use of their gifts and talents." }, "updates": { "1": "The Balonzo family is deeply involved in discipleship, mentoring several new believers and helping them establish strong foundations in their faith. They are incredibly thankful for God's protection over their family and ministry, especially in a spiritually active environment. This divine protection is a constant comfort.", "2": "Their children are actively participating in ministry alongside them, demonstrating a passion for serving and growing in their own faith journeys. They recently hosted a successful outreach event that drew a significant crowd and provided many opportunities for sharing the Gospel. The family is encouraged by the spiritual hunger they observe.", "3": "The children are showing remarkable spiritual growth, actively engaging in Bible studies and prayer. They are becoming strong witnesses in their own right, influencing their peers and demonstrating a genuine love for God. This spiritual development is a joy to witness for the parents.", "4": "The family is finding new and effective ways to utilize their unique gifts and talents in ministry, from teaching English to organizing community events. Their diverse skills are proving invaluable in reaching different segments of the population. They are constantly seeking innovative approaches to ministry." }, "familyPhoto": "Balonzo.png" },
+                { "missionaryFamily": "BANCALE", "familyMembers": { "1": { "name": "Elias", "birthdate": "December 22" }, "2": { "name": "Bernadeth", "birthdate": "March 3" }, "3": { "name": "Seth Nishan", "birthdate": "January 1" }, "4": { "name": "Samantha Pia", "birthdate": "December 29" } }, "missionField": "ETHIOPIA", "prayerRequests": { "1": "Pray for the spread of the Gospel in unreached tribes.", "2": "Pray for health and safety in remote travel.", "3": "Pray for their children's adaptation to the culture.", "4": "Pray for strong local partnerships." }, "updates": { "1": "The Bancale family has been able to reach several new villages with the Gospel message, seeing positive responses and open hearts. They are diligently building strong relationships with local leaders and communities, which is crucial for long-term impact and trust-building. These connections are vital for their work.", "2": "Their children are adapting remarkably well to the culture, learning the local language quickly and making friends with ease. They recently facilitated a highly successful medical outreach program that provided much-needed care and opened doors for sharing the love of Christ. The family is grateful for the opportunities to serve holistically.", "3": "The children are showing great resilience and adaptability in their new cultural environment, embracing local customs and languages. They are actively involved in community life, which helps the family integrate more deeply into the society. This positive adaptation is a blessing to the entire family.", "4": "Strong partnerships with local churches and community leaders are flourishing, leading to more effective and sustainable ministry initiatives. These collaborations are amplifying their impact and ensuring that the work continues even when they are not physically present. The family is thankful for these vital relationships." }, "familyPhoto": "Bancale.png" },
+                { "missionaryFamily": "BENDOY", "familyMembers": { "1": { "name": "Robert", "birthdate": "August 10" }, "2": { "name": "Linda", "birthdate": "October 23" }, "3": { "name": "John", "birthdate": "December 5" } }, "missionField": "INDIA", "prayerRequests": { "1": "Good health", "2": "Financial Needs", "3": "More souls saved and baptized.", "4": "Safety" }, "updates": { "1": "We started our year 2025 with much prayer and preparation and excitement to go and bring the gospel to the field. Last January God allowed me to stay in the City of Butuan, for one month. I visited 15 churches within the area. The church of Pastor Jerson Calo accommodated me during my stay in their place. They are seeing a growing number of people interested in learning more about Christianity, which is a huge encouragement.", "2": "They recently held a highly successful evangelistic meeting with many attendees, and several individuals made decisions for Christ. The team is healthy and safe, despite challenging travel conditions and the demanding nature of their work. They are thankful for God's continued protection and provision.", "3": "The ministry has witnessed a significant number of souls saved and baptized in recent months, marking a season of spiritual harvest. These new believers are being discipled and integrated into local fellowships, strengthening the body of Christ. The family rejoices in every life transformed by the Gospel.", "4": "Despite various challenges and potential risks, the family and their team have experienced God's miraculous safety and protection. They are able to travel and minister freely, knowing that God's hand is upon them. This constant assurance of safety allows them to serve with boldness and peace." }, "familyPhoto": "Bendoy.png" },
+                { "missionaryFamily": "BLANCO", "familyMembers": { "1": { "name": "Edgar", "birthdate": "November 1" }, "2": { "name": "Melly", "birthdate": "January 14" } }, "missionField": "INDIA", "prayerRequests": { "1": "Pray for wisdom in training local leaders.", "2": "Pray for protection from opposition.", "3": "Pray for their family's spiritual and emotional well-being.", "4": "Pray for the expansion of their ministry reach." }, "updates": { "1": "The Blanco family is making significant progress in their leadership training programs, equipping local believers to lead and multiply disciples. They are incredibly thankful for God's protection amidst various challenges and opposition they have faced in their ministry. This divine protection is a constant source of peace.", "2": "Their family is growing stronger in faith and unity, supporting each other through the joys and difficulties of missionary life. They recently launched a new outreach initiative in a neighboring district, expanding their ministry reach and touching more lives with the Gospel. The family is excited about these new opportunities.", "3": "The family has been intentionally prioritizing spiritual and emotional well-being through regular times of rest, reflection, and mutual encouragement. They are finding strength in their shared faith and commitment to their calling. This focus on holistic health is vital for sustained ministry.", "4": "Their ministry reach is expanding into new unreached areas, with several new communities expressing openness to the Gospel. They are strategically planning future outreach events and considering new church planting initiatives. The family is praying for more resources and personnel to meet the growing demand." }, "familyPhoto": "Blanco.png" },
+                { "missionaryFamily": "CABIDES", "familyMembers": { "1": { "name": "Marlon", "birthdate": "July 22" }, "2": { "name": "Winnie", "birthdate": "June 28" }, "3": { "name": "Seth Daniel", "birthdate": "November 5" }, "4": { "name": "Shem Micah", "birthdate": "September 28" } }, "missionField": "UAE", "prayerRequests": { "1": "Pray for creative access to unreached people groups.", "2": "Pray for discernment in building relationships.", "3": "Pray for their children's spiritual growth and education.", "4": "Pray for financial stability and provision." }, "updates": { "1": "The Cabides family is finding unique and creative ways to connect with people from diverse backgrounds in the UAE, often through informal gatherings and community events. They are exercising great discernment in building relationships, seeking to understand cultural nuances and build genuine trust. This intentional approach is opening doors for deeper conversations.", "2": "Their children are adjusting well to their new school and making friends, which has been a great blessing and source of encouragement to the family. They are thankful for consistent financial support, which allows them to focus fully on their ministry without undue financial stress. This provision is a testament to God's faithfulness.", "3": "The children are showing remarkable spiritual growth, actively engaging in Bible studies and prayer, and demonstrating a heart for service. Their education is progressing well, with a focus on both academic excellence and character development. The parents are proud of their children's commitment to their faith.", "4": "Financial stability has been a consistent blessing, allowing them to meet both personal and ministry needs without worry. They have also seen God provide unexpected resources for specific outreach projects, demonstrating His faithfulness. The family is grateful for the prayers and generosity of their supporters." }, "familyPhoto": "Cabides.png" },
+                { "missionaryFamily": "CAHUAN", "familyMembers": { "1": { "name": "Sony", "birthdate": "May 19" }, "2": { "name": "Sul", "birthdate": "July 2" } }, "missionField": "INDONESIA", "prayerRequests": { "1": "Pray for effective cross-cultural communication.", "2": "Pray for the local church to be strengthened.", "3": "Pray for their family's health and safety.", "4": "Pray for more workers to join the harvest." }, "updates": { "1": "The Cahuan family is making good progress in language and cultural immersion, which is vital for effective ministry in Indonesia. They are actively supporting and encouraging the local church, helping to strengthen its foundations and equip its members for outreach. This partnership is proving very fruitful.", "2": "They are thankful for good health and safety, especially given the challenges of living in a new environment. They recently welcomed a short-term missions team, which provided valuable assistance and encouragement to their ongoing work. The family is grateful for the extra hands and hearts.", "3": "All family members are in good health, and they have experienced God's protection in various situations, including travel and daily activities. They are thankful for the peace of mind that comes from knowing God watches over them. This allows them to serve with greater confidence.", "4": "The need for more workers in Indonesia is immense, and the Cahuan family is actively praying for God to send more laborers into the harvest field. They are also mentoring potential future missionaries, encouraging them to consider cross-cultural service. They believe God will answer their prayers for more help." }, "familyPhoto": "Cahuan.png" },
+                { "missionaryFamily": "CERBAS", "familyMembers": { "1": { "name": "Roger", "birthdate": "June 24" }, "2": { "name": "Jean", "birthdate": "August 7" } }, "missionField": "INDONESIA", "prayerRequests": { "1": "Pray for wisdom in discipleship and mentoring.", "2": "Pray for protection from spiritual opposition.", "3": "Pray for their family's unity and strength.", "4": "Pray for new opportunities to share the Gospel." }, "updates": { "1": "The Cerbas family is seeing significant growth in the lives of those they are discipling, with many individuals deepening their faith and commitment. They are incredibly thankful for God's protection over their ministry, especially in the face of spiritual opposition they sometimes encounter. This divine protection is a constant source of peace.", "2": "Their family is thriving and serving together, demonstrating a beautiful example of unity and dedication to their calling. They recently participated in a successful community outreach event that allowed them to connect with many new people and share the message of hope. The family is encouraged by the openness they are finding.", "3": "The family has been intentionally prioritizing unity and strength through regular family meetings, prayer, and shared activities. They believe that a strong family unit is essential for effective long-term ministry. This commitment to their family bonds is a powerful testimony.", "4": "New opportunities to share the Gospel are continually emerging, often in unexpected ways, such as through casual conversations and community gatherings. They are actively seeking and seizing these divine appointments to spread the message of Christ. The family is excited about the expanding reach of their ministry." }, "familyPhoto": "Cerbas.png" },
+                { "missionaryFamily": "DAVE", "familyMembers": { "1": { "name": "Lito", "birthdate": "July 1" }, "2": { "name": "Jenelyn", "birthdate": "September 14" }, "3": { "name": "Joshua Laurenc", "birthdate": "November 27" }, "4": { "name": "Amber Ly", "birthdate": "January 9" } }, "missionField": "VIETNAM", "prayerRequests": { "1": "Pray for open doors for ministry in a sensitive context.", "2": "Pray for wisdom in building relationships.", "3": "Pray for their children's education and spiritual growth.", "4": "Pray for the underground church." }, "updates": { "1": "The Dave family is finding creative ways to engage with the local community, often through informal gatherings and cultural exchanges. They are building trust and having meaningful conversations, which is crucial in a context where direct evangelism can be challenging. These relationships are opening doors for spiritual discussions.", "2": "Their children are adjusting well to their new environment and are making friends, which has been a great blessing to the family. They recently hosted a successful English club, which attracted many participants and provided a natural platform for sharing their faith. The family is encouraged by the receptiveness they are encountering.", "3": "The children's education is progressing well, with a focus on both academic excellence and spiritual development. They are learning to navigate their unique environment with grace and wisdom, becoming strong witnesses in their own right. The parents are proud of their children's adaptability and faith.", "4": "Reports from the underground church indicate steady growth and increasing boldness among believers, despite ongoing surveillance and restrictions. New house churches are forming, and disciples are multiplying, demonstrating the unstoppable nature of God's Kingdom. The Dave family is deeply encouraged by these testimonies of faith." }, "familyPhoto": "Dave.png" },
+                { "missionaryFamily": "DE LA CRUZ", "familyMembers": { "1": { "name": "Roy", "birthdate": "August 12" }, "2": { "name": "Aiza", "birthdate": "October 25" }, "3": { "name": "Seth Adrhianne", "birthdate": "January 9" }, "4": { "name": "Aiyanna", "birthdate": "August 9" } }, "missionField": "THAILAND", "prayerRequests": { "1": "Pray for effective outreach to the unreached.", "2": "Pray for cultural understanding and adaptation.", "3": "Pray for their children's health and well-being.", "4": "Pray for the growth of new house churches." }, "updates": { "1": "The De La Cruz family is actively engaging with local communities, sharing the Gospel through various means and seeing positive responses. They are diligently working on improving their cultural understanding and adaptation, which has greatly enhanced their ability to connect with the Thai people. This intentional approach is fostering deeper relationships.", "2": "Their children are thriving and enjoying their new experiences, embracing the culture and making new friends. They recently saw a new house church planted, a significant milestone in their ministry and a testament to God's faithfulness. The family is excited about the potential for further church planting.", "3": "All family members are in good health, and the children are adjusting well to their new environment, both physically and emotionally. They are thankful for the consistent prayers for their well-being, which have sustained them through various challenges. This allows the parents to serve with greater peace of mind.", "4": "The newly planted house church is showing promising signs of growth, with new members joining and a strong sense of community developing. They are actively discipling leaders within this new fellowship, preparing them to multiply and reach others. The family is praying for a movement of house churches across Thailand." }, "familyPhoto": "DeLaCruz2.png" },
+                { "missionaryFamily": "DELA CRUZ", "familyMembers": { "1": { "name": "Lomer Hope", "birthdate": "November 26" }, "2": { "name": "Grace", "birthdate": "July 14" }, "3": { "name": "Hopengrace", "birthdate": "March 4" }, "4": { "name": "Lou Gershom", "birthdate": "April 23" }, "5": { "name": "Hua Gaius", "birthdate": "April 10" } }, "missionField": "CAMBODIA", "prayerRequests": { "1": "Good health", "2": "Financial Needs", "3": "More souls saved and baptized.", "4": "Safety" }, "updates": { "1": "Another milestone of our ministry is the 7th anniversary celebration of LBBC ministry school - International School of Truth on January 26. It was a simple gathering but full of blessings as new parents came. The school is seeing increased enrollment and receiving positive feedback from parents, indicating a growing impact in the community.", "2": "On January 28, we had our first Sunday service of the year. We had a good attendance and we were able to share the gospel to some new visitors. They are planning new outreach events for the coming months, aiming to reach even more people with the message of Christ. The family is excited about the momentum they are experiencing.", "3": "The ministry has witnessed a significant number of souls saved and baptized in recent months, marking a season of spiritual harvest. These new believers are being discipled and integrated into local fellowships, strengthening the body of Christ. The family rejoices in every life transformed by the Gospel.", "4": "Despite various challenges and potential risks, the family and their team have experienced God's miraculous safety and protection. They are able to travel and minister freely, knowing that God's hand is upon them. This constant assurance of safety allows them to serve with boldness and peace." }, "familyPhoto": "DelaCruz.png" },
+                { "missionaryFamily": "ESCARO", "familyMembers": { "1": { "name": "Moises", "birthdate": "January 8" }, "2": { "name": "Louven", "birthdate": "January 8" }, "3": { "name": "Louise Brielle", "birthdate": "January 29" }, "4": { "name": "Joshua Robbien", "birthdate": "March 7" } }, "missionField": "MOZAMBIQUE", "prayerRequests": { "1": "Pray for effective evangelism in rural areas.", "2": "Pray for health and protection from tropical diseases.", "3": "Pray for their children's education and spiritual development.", "4": "Pray for the training of local leaders." }, "updates": { "1": "The Escaro family is reaching remote villages with the Gospel, seeing many respond to the message of hope and salvation. They are incredibly thankful for good health and God's protection from tropical diseases, which can be a significant challenge in their area. This divine protection allows them to continue their vital work.", "2": "Their children are adapting well to the culture and are actively participating in their education and spiritual development. They recently conducted a highly successful leadership training seminar, equipping local believers to lead and multiply disciples in their own communities. The family is encouraged by the growing number of trained leaders.", "3": "The children's education is progressing well, with a focus on both academic learning and spiritual formation. They are actively involved in local children's ministries, learning to serve and share their faith from a young age. This holistic approach to their upbringing is preparing them for future service.", "4": "The training of local leaders is yielding significant fruit, with many now confidently leading their own small groups and outreach initiatives. These indigenous leaders are crucial for the long-term sustainability and growth of the ministry. The Escaro family is investing heavily in their development." }, "familyPhoto": "Escaro.png" },
+                { "missionaryFamily": "EVASCO", "familyMembers": { "1": { "name": "Mark", "birthdate": "November 12" }, "2": { "name": "Yoshiko", "birthdate": "December 7" } }, "missionField": "JAPAN", "prayerRequests": { "1": "Pray for open hearts among the Japanese people.", "2": "Pray for cultural understanding and sensitivity.", "3": "Pray for their family's adjustment and language acquisition.", "4": "Pray for effective ministry strategies in a secular society." }, "updates": { "1": "The Evasco family is settling into Japan and making good progress in their language studies, which is crucial for deeper engagement with the local population. They are actively building relationships in their community through various activities, seeking to understand and connect with people on a personal level. These connections are vital for their ministry.", "2": "They are finding unique and culturally appropriate ways to share their faith in a secular society, demonstrating creativity and sensitivity. They recently attended a local festival, which provided a wonderful opportunity to connect with many people and build bridges for future conversations. The family is encouraged by the openness they are finding.", "3": "The family is adjusting well to life in Japan, embracing the culture and navigating the challenges of a new environment with grace. Their language acquisition is progressing steadily, allowing for more meaningful interactions and deeper relationships. This adaptation is key to their long-term effectiveness.", "4": "They are continually developing and refining effective ministry strategies tailored to the unique context of a secular Japanese society. This includes creative outreach events, small group discussions, and personal evangelism. The family is committed to finding innovative ways to share the Gospel." }, "familyPhoto": "Evasco.png" },
+                { "missionaryFamily": "FUNTECHA", "familyMembers": { "1": { "name": "John", "birthdate": "December 1" }, "2": { "name": "Marie", "birthdate": "February 14" } }, "missionField": "HAITI", "prayerRequests": { "1": "Pray for stability and peace in the region.", "2": "Pray for provision for their ministry and community projects.", "3": "Pray for their family's safety and well-being.", "4": "Pray for the growth of the local church." }, "updates": { "1": "The Funtecha family continues to serve faithfully amidst challenging circumstances, demonstrating remarkable resilience and dedication. Their community projects are providing much-needed support to the local population, addressing practical needs and demonstrating God's love in tangible ways. These initiatives are making a significant difference.", "2": "They are incredibly thankful for God's protection and provision, which enables them to continue their vital work despite the difficulties. The local church is growing and becoming a beacon of hope in the community, offering spiritual guidance and practical support to many. The family is encouraged by the spiritual hunger they observe.", "3": "All family members are safe and well, despite the ongoing instability in the region. They are taking necessary precautions and trusting in God's protection daily. This peace of mind allows them to continue their vital ministry without constant fear.", "4": "The local church is experiencing steady growth, with new members joining and a deepening commitment to discipleship. They are actively involved in community outreach, becoming a powerful force for positive change in their area. The Funtecha family is thrilled to witness this spiritual vitality." }, "familyPhoto": "Funtecha.png" },
+                { "missionaryFamily": "GENADA", "familyMembers": { "1": { "name": "Mario", "birthdate": "January 25" }, "2": { "name": "Dianah", "birthdate": "March 8" }, "3": { "name": "Precious", "birthdate": "May 21" }, "4": { "name": "Paul", "birthdate": "July 3" }, "5": { "name": "Joanne", "birthdate": "September 16" }, "6": { "name": "Joanna", "birthdate": "November 29" } }, "missionField": "ZAMBIA", "prayerRequests": { "1": "Pray for effective evangelism and discipleship.", "2": "Pray for health and protection from malaria.", "3": "Pray for their children's education and spiritual growth.", "4": "Pray for the training of new church planters." }, "updates": { "1": "The Genada family is seeing many come to faith and be discipled, with new believers growing in their understanding and commitment to Christ. They are incredibly thankful for good health and God's protection from malaria, which is a significant concern in their region. This divine protection allows them to continue their vital work.", "2": "Their children are thriving in their new environment and actively serving alongside their parents, demonstrating a passion for ministry. They recently launched a new church planting initiative, which is already showing promising signs of growth and reaching new communities with the Gospel. The family is excited about the potential for multiplication.", "3": "The children's education is progressing well, and they are showing remarkable spiritual growth, actively participating in church activities and outreach. They are becoming strong witnesses in their own right, influencing their peers and demonstrating a genuine love for God. This spiritual development is a joy to witness for the parents.", "4": "The training of new church planters is yielding significant fruit, with several individuals now confidently leading their own small groups and outreach initiatives. These indigenous leaders are crucial for the long-term sustainability and growth of the ministry. The Genada family is investing heavily in their development." }, "familyPhoto": "Genada.png" },
+                { "missionaryFamily": "HARDER", "familyMembers": { "1": { "name": "Joecil", "birthdate": "April 14" }, "2": { "name": "Sirkit", "birthdate": "April 5" }, "3": { "name": "Joseah Sherae", "birthdate": "April 30" }, "4": { "name": "Josiah Joecil", "birthdate": "November 26" } }, "missionField": "QATAR", "prayerRequests": { "1": "Pray for creative access to unreached people groups.", "2": "Pray for wisdom in building relationships.", "3": "Pray for their family's spiritual and emotional well-being.", "4": "Pray for financial provision and stability." }, "updates": { "1": "The Harder family is finding unique and creative ways to connect with people from diverse backgrounds in Qatar, often through informal gatherings and community events. They are exercising great wisdom in building relationships, seeking to understand cultural nuances and build genuine trust. This intentional approach is opening doors for deeper conversations.", "2": "Their family is growing stronger in faith and unity, supporting each other through the joys and difficulties of missionary life. They are thankful for consistent financial support, which allows them to focus fully on their ministry without undue financial stress. This provision is a testament to God's faithfulness and enables them to continue their vital work.", "3": "The family has been intentionally prioritizing spiritual and emotional well-being through regular times of rest, reflection, and mutual encouragement. They are finding strength in their shared faith and commitment to their calling. This focus on holistic health is vital for sustained ministry.", "4": "Financial stability has been a consistent blessing, allowing them to meet both personal and ministry needs without worry. They have also seen God provide unexpected resources for specific outreach projects, demonstrating His faithfulness. The family is grateful for the prayers and generosity of their supporters." }, "familyPhoto": "Harder.png" },
+                { "missionaryFamily": "LASTRA", "familyMembers": { "1": { "name": "Alejandro", "birthdate": "December 12" }, "2": { "name": "Mae", "birthdate": "April 22" }, "3": { "name": "James Irah", "birthdate": "December 6" }, "4": { "name": "Brent Izhar", "birthdate": "February 17" }, "5": { "name": "Andrei Izach", "birthdate": "January 1" } }, "missionField": "MEXICO", "prayerRequests": { "1": "Pray for the continued healing and strength of Mae and her children.", "2": "Pray for wisdom in leading the ministry.", "3": "Pray for financial provision for their family and ministry.", "4": "Pray for the growth of the church and new disciples." }, "updates": { "1": "Mae and her children are doing well and continue to serve faithfully, demonstrating remarkable resilience and dedication to their calling. The ministry is seeing new growth and impact in the community, with many lives being touched and transformed by the Gospel. This progress is a testament to God's faithfulness.", "2": "They are incredibly thankful for God's provision and the unwavering support of their partners, which enables them to continue their vital work. They recently held a highly successful outreach event for children, which brought joy and hope to many young lives. The family is encouraged by the positive response they are receiving.", "3": "The family has experienced God's faithful provision for all their needs, both personal and ministry-related. Unexpected donations and consistent support have allowed them to expand their outreach efforts. They are deeply grateful for every gift that enables their work.", "4": "The church is experiencing healthy growth, with new families joining and a deepening commitment to discipleship among existing members. Several new discipleship groups have formed, fostering spiritual maturity and multiplication. The Lastra family is excited about the vibrant spiritual life within the church." }, "familyPhoto": "Lastra.png" },
+                { "missionaryFamily": "LIAN", "familyMembers": { "1": { "name": "Thaung Ngaih", "birthdate": "May 1" }, "2": { "name": "Ciin Lam", "birthdate": "July 14" }, "3": { "name": "David Do Kim Khai", "birthdate": "September 27" }, "4": { "name": "Moses Hau Khan Khual", "birthdate": "November 9" }, "5": { "name": "Sarah Cing Mun", "birthdate": "January 22" }, "6": { "name": "Hannah Niang San Lun", "birthdate": "March 5" } }, "missionField": "BURMA", "prayerRequests": { "1": "Pray for peace and stability in the region.", "2": "Pray for protection and safety for their family.", "3": "Pray for wisdom in ministry strategies.", "4": "Pray for the growth of the church among ethnic groups." }, "updates": { "1": "The Lian family continues to serve faithfully amidst challenging circumstances, demonstrating remarkable courage and perseverance. They are incredibly thankful for God's protection and provision, which enables them to continue their vital work despite the difficulties. This divine protection is a constant source of peace.", "2": "They are finding creative ways to reach out to their community, adapting their strategies to the unique cultural and political landscape. The church is growing, especially among unreached ethnic groups, which is a powerful testament to God's work in this region. The family is encouraged by the spiritual hunger they observe.", "3": "The family has been seeking God's wisdom for new and effective ministry strategies, particularly concerning outreach to unreached ethnic groups. A recent prayer retreat provided clear direction and renewed vision for their next steps. They are moving forward with confidence in God's leading.", "4": "Reports from the field indicate steady growth and increasing boldness among believers within various ethnic groups, despite ongoing challenges. New house churches are forming, and disciples are multiplying, demonstrating the unstoppable nature of God's Kingdom. The Lian family is deeply encouraged by these testimonies of faith." }, "familyPhoto": "Lian.png" },
+                { "missionaryFamily": "MAMPAY", "familyMembers": { "1": { "name": "Venancio", "birthdate": "June 1" }, "2": { "name": "Rose", "birthdate": "August 14" }, "3": { "name": "Camille", "birthdate": "December 9" }, "4": { "name": "Vince", "birthdate": "October 27" } }, "missionField": "MADAGASCAR", "prayerRequests": { "1": "Pray for effective evangelism in remote villages.", "2": "Pray for health and protection from tropical diseases.", "3": "Pray for their family's spiritual and emotional well-being.", "4": "Pray for the training of local leaders." }, "updates": { "1": "The Mampay family is reaching remote villages with the Gospel, seeing many respond to the message of hope and salvation. They are incredibly thankful for good health and God's protection from tropical diseases, which can be a significant challenge in their area. This divine protection allows them to continue their vital work.", "2": "Their family is thriving and serving together, demonstrating a beautiful example of unity and dedication to their calling. They recently conducted a highly successful leadership training seminar, equipping local believers to lead and multiply disciples in their own communities. The family is encouraged by the growing number of trained leaders.", "3": "The family has been intentionally prioritizing spiritual and emotional well-being through regular times of rest, reflection, and mutual encouragement. They are finding strength in their shared faith and commitment to their calling. This focus on holistic health is vital for sustained ministry.", "4": "The training of local leaders is yielding significant fruit, with many now confidently leading their own small groups and outreach initiatives. These indigenous leaders are crucial for the long-term sustainability and growth of the ministry. The Mampay family is investing heavily in their development." }, "familyPhoto": "Mampay.png" },
+                { "missionaryFamily": "MANUEL", "familyMembers": { "1": { "name": "Juanito (Jun)", "birthdate": "August 20" }, "2": { "name": "Paz", "birthdate": "October 21" }, "3": { "name": "Jonas Rafter", "birthdate": "February 12" } }, "missionField": "BANGLADESH", "prayerRequests": { "1": "Pray for wisdom in navigating religious sensitivities.", "2": "Pray for protection from spiritual opposition.", "3": "Pray for their family's health and safety.", "4": "Pray for the growth of new house churches." }, "updates": { "1": "The Manuel family is finding creative ways to share the Gospel in a sensitive context, often through informal gatherings and community service. They are incredibly thankful for God's protection over their family and ministry, especially in a spiritually active environment. This divine protection is a constant comfort.", "2": "They are adjusting well to the culture and diligently building relationships, which is crucial for effective ministry in Bangladesh. They recently saw a new house church planted, a significant milestone in their ministry and a testament to God's faithfulness. The family is excited about the potential for further church planting.", "3": "All family members are in good health, and they have experienced God's protection in various situations, including travel and daily activities. They are thankful for the peace of mind that comes from knowing God watches over them. This allows them to serve with greater confidence.", "4": "The newly planted house church is showing promising signs of growth, with new members joining and a strong sense of community developing. They are actively discipling leaders within this new fellowship, preparing them to multiply and reach others. The family is praying for a movement of house churches across Bangladesh." }, "familyPhoto": "Manuel.png" },
+                { "missionaryFamily": "MONTEALTO", "familyMembers": { "1": { "name": "Zandro", "birthdate": "August 15" }, "2": { "name": "Glady", "birthdate": "October 28" }, "3": { "name": "Glyzah", "birthdate": "December 10" }, "4": { "name": "Glee Ziah", "birthdate": "February 23" } }, "missionField": "PAPUA NEW GUINEA", "prayerRequests": { "1": "Pray for effective outreach to tribal groups.", "2": "Pray for health and safety in remote travel.", "3": "Pray for their children's education and spiritual development.", "4": "Pray for the translation of the Bible into local languages." }, "updates": { "1": "The Montealto family is reaching remote tribal groups with the Gospel, often traveling to challenging and isolated areas. They are incredibly thankful for God's protection during their challenging travels, which often involve difficult terrain and unpredictable conditions. This divine protection allows them to continue their vital work.", "2": "Their children are adapting well to the unique environment and diligently learning local customs and languages, integrating into the community. They are actively involved in Bible translation efforts, a long-term project that will bring God's Word to unreached language groups. The family is excited about the impact of this foundational work.", "3": "The children's education is progressing well, with a focus on both academic learning and spiritual formation. They are actively involved in local children's ministries, learning to serve and share their faith from a young age. This holistic approach to their upbringing is preparing them for future service.", "4": "The Bible translation project is making significant progress, with several key passages now translated and being tested in local communities. This work is foundational for long-term discipleship and church growth among tribal groups. The Montealto family is dedicated to seeing God's Word accessible to all." }, "familyPhoto": "Montealto.png" },
+                { "missionaryFamily": "NARVAEZ", "familyMembers": { "1": { "name": "Johnny", "birthdate": "September 20" }, "2": { "name": "Alma", "birthdate": "November 2" }, "3": { "name": "Matthew", "birthdate": "January 15" }, "4": { "name": "Chloe", "birthdate": "March 28" }, "5": { "name": "Ethan", "birthdate": "May 10" }, "6": { "name": "Mia", "birthdate": "July 23" } }, "missionField": "QATAR", "prayerRequests": { "1": "Pray for open doors for ministry among migrant workers.", "2": "Pray for wisdom in cultural engagement.", "3": "Pray for their family's well-being and spiritual growth.", "4": "Pray for strong partnerships with other believers." }, "updates": { "1": "The Narvaez family is actively engaging with migrant worker communities in Qatar, building relationships and sharing their faith in informal settings. They are exercising great wisdom in cultural engagement, seeking to understand and respect local customs while effectively communicating the Gospel. This intentional approach is fostering deeper connections.", "2": "Their family is thriving and serving together, demonstrating a beautiful example of unity and dedication to their calling. They recently hosted a highly successful fellowship gathering, which brought together believers from various backgrounds and strengthened the local Christian community. The family is encouraged by the growing sense of unity.", "3": "The family has been intentionally prioritizing spiritual and emotional well-being through regular times of rest, reflection, and mutual encouragement. They are finding strength in their shared faith and commitment to their calling. This focus on holistic health is vital for sustained ministry.", "4": "Strong partnerships with other believers and ministries are flourishing, leading to more collaborative outreach initiatives and shared resources. They are seeing a growing desire among Korean believers to reach their own communities with the Gospel. This synergy is creating a powerful movement for Christ." }, "familyPhoto": "Narvaez.png" },
+                { "missionaryFamily": "NIEPES", "familyMembers": { "1": { "name": "Joel Marie", "birthdate": "October 1" } }, "missionField": "LIBERIA", "prayerRequests": { "1": "Pray for effective leadership training and discipleship.", "2": "Pray for health and protection from disease.", "3": "Pray for financial provision for ministry needs.", "4": "Pray for the growth of the local church." }, "updates": { "1": "Joel Marie is making significant progress in training local leaders, equipping them with the tools and knowledge to effectively shepherd their congregations. She is incredibly thankful for good health and God's protection from various diseases, which can be a significant concern in the region. This divine protection allows her to continue her vital work.", "2": "The ministry is seeing consistent financial support, which enables them to meet various needs and expand their outreach efforts. The local church is growing and becoming a beacon of hope in the community, offering spiritual guidance and practical support to many. Joel Marie is encouraged by the spiritual hunger she observes.", "3": "Financial provision for ministry needs has been consistently met, often through unexpected sources, demonstrating God's faithfulness. This allows Joel Marie to focus on her work without the burden of financial worry. She is deeply grateful for the generosity of her supporters.", "4": "The local church is experiencing steady growth, with new members joining and a deepening commitment to discipleship. They are actively involved in community outreach, becoming a powerful force for positive change in their area. Joel Marie is thrilled to witness this spiritual vitality and impact." }, "familyPhoto": "Niepes.png" },
+                { "missionaryFamily": "NIERVES", "familyMembers": { "1": { "name": "Enrico", "birthdate": "May 2" }, "2": { "name": "Carmie", "birthdate": "October 1" }, "3": { "name": "Carmella Enriz", "birthdate": "June 22" }, "4": { "name": "Carizha Euniz", "birthdate": "November 11" }, "5": { "name": "Enric", "birthdate": "November 17" }, "6": { "name": "Enrique Josiah", "birthdate": "June 5" }, "7": { "name": "Caleb Enryx", "birthdate": "January 1" } }, "missionField": "VIETNAM", "prayerRequests": { "1": "Pray for wisdom in navigating a sensitive political climate.", "2": "Pray for creative ways to share the Gospel.", "3": "Pray for their children's education and spiritual growth.", "4": "Pray for the growth of the underground church." }, "updates": { "1": "The Nierves family is finding unique opportunities to connect with locals, often through informal gatherings and cultural exchanges, demonstrating great resourcefulness. They are building trust and having meaningful spiritual conversations, which is crucial in a context where direct evangelism can be challenging. These relationships are opening doors for spiritual discussions.", "2": "Their children are adjusting well to their new environment and are making friends, which has been a great blessing to the family. They recently hosted a successful community event, which attracted many participants and provided a natural platform for sharing their faith. The family is encouraged by the receptiveness they are encountering.", "3": "The children's education is progressing well, with a focus on both academic learning and spiritual formation. They are learning to navigate their unique environment with grace and wisdom, becoming strong witnesses in their own right. The parents are proud of their children's adaptability and faith.", "4": "Reports from the underground church indicate steady growth and increasing boldness among believers, despite ongoing surveillance and restrictions. New house churches are forming, and disciples are multiplying, demonstrating the unstoppable nature of God's Kingdom. The Nierves family is deeply encouraged by these testimonies of faith." }, "familyPhoto": "Nierves.png" },
+                { "missionaryFamily": "NONN", "familyMembers": { "1": { "name": "Ratha", "birthdate": "April 2" }, "2": { "name": "Kimmie", "birthdate": "October 25" }, "3": { "name": "Rakhim", "birthdate": "April 6" }, "4": { "name": "Khemarie", "birthdate": "June 19" } }, "missionField": "CAMBODIA", "prayerRequests": { "1": "Pray for the Nonn family as they adjust to life in Cambodia and learn the language.", "2": "Pray for the local church they are partnering with to grow and thrive.", "3": "Pray for the safety and health of their family.", "4": "Financial needs" }, "updates": { "1": "The Nonn family has successfully arrived in Cambodia and is settling into their new home, embracing the local culture. They have started intensive language classes and are excited to begin their ministry work, eager to communicate effectively with the people. This foundational step is crucial for their long-term impact.", "2": "The local church they are partnering with has welcomed them warmly, providing a strong support system and opportunities for collaboration. They recently participated in a community outreach program, which allowed them to connect with many new people and demonstrate God's love in tangible ways. The family feels blessed by the strong local connections.", "3": "All family members are in good health and have experienced God's protection in various situations, including travel and daily activities. They are thankful for the peace of mind that comes from knowing God watches over them. This allows them to serve with greater confidence.", "4": "Financial needs have been consistently met through faithful partners and unexpected provisions, allowing them to focus fully on their ministry without undue stress. They are deeply grateful for the generosity that enables their work to continue. This financial stability is a testament to God's faithfulness." }, "familyPhoto": "NonnRatha.png" },
+                { "missionaryFamily": "PAGUNTALAN", "familyMembers": { "1": { "name": "Jose", "birthdate": "January 1" }, "2": { "name": "Maria", "birthdate": "March 14" }, "3": { "name": "David", "birthdate": "May 27" }, "4": { "name": "Sofia", "birthdate": "July 9" }, "5": { "name": "Lucas", "birthdate": "September 22" }, "6": { "name": "Elena", "birthdate": "November 4" } }, "missionField": "INDIA", "prayerRequests": { "1": "Pray for wisdom in discipling new believers.", "2": "Pray for protection from spiritual opposition.", "3": "Pray for their family's spiritual and emotional well-being.", "4": "Pray for new opportunities to share the Gospel." }, "updates": { "1": "The Paguntalan family is seeing significant growth in the lives of those they are discipling, with many individuals deepening their faith and commitment. They are incredibly thankful for God's protection over their ministry, especially in the face of spiritual opposition they sometimes encounter. This divine protection is a constant source of peace.", "2": "Their family is thriving and serving together, demonstrating a beautiful example of unity and dedication to their calling. They recently participated in a successful community outreach event that allowed them to connect with many new people and share the message of hope. The family is encouraged by the openness they are finding.", "3": "The family has been intentionally prioritizing spiritual and emotional well-being through regular times of rest, reflection, and mutual encouragement. They are finding strength in their shared faith and commitment to their calling. This focus on holistic health is vital for sustained ministry.", "4": "New opportunities to share the Gospel are continually emerging, often in unexpected ways, such as through casual conversations and community gatherings. They are actively seeking and seizing these divine appointments to spread the message of Christ. The family is excited about the expanding reach of their ministry." }, "familyPhoto": "Paguntalan.png" },
+                { "missionaryFamily": "PISTIN", "familyMembers": { "1": { "name": "Jun", "birthdate": "February 10" }, "2": { "name": "Analyn", "birthdate": "April 23" }, "3": { "name": "Amir", "birthdate": "June 6" }, "4": { "name": "Asaiah", "birthdate": "August 19" }, "5": { "name": "Igdaliah Alish", "birthdate": "October 1" } }, "missionField": "KAZAKHSTAN", "prayerRequests": { "1": "Pray for open doors for ministry in a restricted country.", "2": "Pray for wisdom in building relationships.", "3": "Pray for their children's education and spiritual growth.", "4": "Pray for the growth of the local church." }, "updates": { "1": "The Pistin family is finding creative ways to engage with the local community, often through informal gatherings and cultural exchanges, demonstrating great resourcefulness. They are building trust and having meaningful conversations, which is crucial in a context where direct evangelism can be challenging. These relationships are opening doors for spiritual discussions.", "2": "Their children are adjusting well to their new environment and are making friends, which has been a great blessing to the family. They recently hosted a successful cultural exchange event, which attracted many participants and provided a natural platform for sharing their faith. The family is encouraged by the receptiveness they are encountering.", "3": "The children's education is progressing well, with a focus on both academic learning and spiritual formation. They are learning to navigate their unique environment with grace and wisdom, becoming strong witnesses in their own right. The parents are proud of their children's adaptability and faith.", "4": "The local church is experiencing steady growth, with new members joining and a deepening commitment to discipleship. They are actively involved in community outreach, becoming a powerful force for positive change in their area. The Pistin family is thrilled to witness this spiritual vitality and impact." }, "familyPhoto": "Pistin.png" },
+                { "missionaryFamily": "SATUNERO", "familyMembers": { "1": { "name": "Josue", "birthdate": "January 15" }, "2": { "name": "Renelyn", "birthdate": "August 29" }, "3": { "name": "Elaine", "birthdate": "October 21" }, "4": { "name": "Lemuel", "birthdate": "February 19" } }, "missionField": "UGANDA", "prayerRequests": { "1": "Pray for effective evangelism and discipleship.", "2": "Pray for health and protection from malaria.", "3": "Pray for their children's education and spiritual growth.", "4": "Pray for the training of new church planters." }, "updates": { "1": "The Satunero family is seeing many come to faith and be discipled, with new believers growing in their understanding and commitment to Christ. They are incredibly thankful for good health and God's protection from malaria, which is a significant concern in their region. This divine protection allows them to continue their vital work.", "2": "Their children are thriving in their new environment and actively serving alongside their parents, demonstrating a passion for ministry. They recently launched a new church planting initiative, which is already showing promising signs of growth and reaching new communities with the Gospel. The family is excited about the potential for multiplication.", "3": "The children's education is progressing well, and they are showing remarkable spiritual growth, actively participating in church activities and outreach. They are becoming strong witnesses in their own right, influencing their peers and demonstrating a genuine love for God. This spiritual development is a joy to witness for the parents.", "4": "The training of new church planters is yielding significant fruit, with several individuals now confidently leading their own small groups and outreach initiatives. These indigenous leaders are crucial for the long-term sustainability and growth of the ministry. The Satunero family is investing heavily in their development." }, "familyPhoto": "Satunero.png" },
+                { "missionaryFamily": "SINOY", "familyMembers": { "1": { "name": "Emmanuel", "birthdate": "April 20" }, "2": { "name": "Aivie", "birthdate": "June 3" }, "3": { "name": "TJ", "birthdate": "August 16" }, "4": { "name": "Gracey Joy", "birthdate": "October 29" } }, "missionField": "THAILAND", "prayerRequests": { "1": "Pray for effective outreach to the unreached.", "2": "Pray for cultural understanding and adaptation.", "3": "Pray for their children's health and well-being.", "4": "Pray for the growth of new house churches." }, "updates": { "1": "The Sinoy family is actively engaging with local communities, sharing the Gospel through various means and seeing positive responses. They are diligently working on improving their cultural understanding and adaptation, which has greatly enhanced their ability to connect with the Thai people. This intentional approach is fostering deeper relationships.", "2": "Their children are thriving and enjoying their new experiences, embracing the culture and making new friends. They recently saw a new house church planted, a significant milestone in their ministry and a testament to God's faithfulness. The family is excited about the potential for further church planting.", "3": "All family members are in good health, and the children are adjusting well to their new environment, both physically and emotionally. They are thankful for the consistent prayers for their well-being, which have sustained them through various challenges. This allows the parents to serve with greater peace of mind.", "4": "The newly planted house church is showing promising signs of growth, with new members joining and a strong sense of community developing. They are actively discipling leaders within this new fellowship, preparing them to multiply and reach others. The family is praying for a movement of house churches across Thailand." }, "familyPhoto": "Sinoy.png" },
+                { "missionaryFamily": "SOLORIANO", "familyMembers": { "1": { "name": "Hilton", "birthdate": "Februar 21" }, "2": { "name": "Jovelyn", "birthdate": "March 17" }, "3": { "name": "Philip", "birthdate": "November 25" }, "4": { "name": "Paulyn", "birthdate": "November 9" } }, "missionField": "NEPAL", "prayerRequests": { "1": "Pray for resilience in the face of challenges.", "2": "Pray for open doors for ministry in restricted areas.", "3": "Pray for their children's spiritual and emotional well-being.", "4": "Pray for the growth of the underground church." }, "updates": { "1": "The Soloriano family continues to serve faithfully, seeing small but significant breakthroughs in their ministry despite the challenging environment. They are finding creative and discreet ways to share the Gospel, demonstrating remarkable courage and resourcefulness. These efforts are bearing quiet fruit.", "2": "Their children are adjusting well to their new home and finding joy in their unique experiences, showing great resilience. They recently celebrated a baptism in a remote village, a powerful testament to God's work in a place where the Gospel is often met with resistance. This was a moment of great encouragement.", "3": "The children are growing spiritually and emotionally, adapting well to the unique cultural context and finding strength in their faith. They are actively involved in family ministry, contributing to the team's overall effectiveness. The parents are proud of their children's resilience and spiritual maturity.", "4": "Reports from the underground church indicate steady growth and increasing boldness among believers, despite ongoing persecution. New house churches are forming, and disciples are multiplying, demonstrating the unstoppable nature of God's Kingdom. The Soloriano family is deeply encouraged by these testimonies of faith." }, "familyPhoto": "Soloriano.png" },
+                { "missionaryFamily": "SUFICIENCIA", "familyMembers": { "1": { "name": "Aivan", "birthdate": "December 30" }, "2": { "name": "Graciel", "birthdate": "March 10" }, "3": { "name": "Aivana Grai", "birthdate": "April 10" }, "4": { "name": "Aivary Grant", "birthdate": "September 10" } }, "missionField": "THAILAND", "prayerRequests": { "1": "Pray for boldness in sharing the Gospel.", "2": "Pray for protection from spiritual opposition.", "3": "Pray for their family's unity and strength.", "4": "Pray for new disciples to be raised up." }, "updates": { "1": "The Suficiencia family is seeing significant fruit from their consistent evangelism efforts, with several individuals expressing a desire to learn more about Christ. They are diligently discipling a small group of new believers, helping them grow in their faith and understanding of the Bible. This foundational work is crucial for long-term impact.", "2": "They recently hosted a successful community event that attracted many locals and provided a wonderful opportunity for outreach and relationship-building. The family is deeply thankful for the unwavering support from their home church, which enables them to continue their vital ministry. This support is a constant source of encouragement.", "3": "Despite the challenges of cross-cultural ministry, the family reports a strong sense of unity and mutual support. They intentionally set aside time for family activities and spiritual reflection, which strengthens their bonds. This commitment to family unity is a powerful testimony.", "4": "Several new disciples have been raised up and are now actively sharing their faith with others, demonstrating a multiplying effect in the ministry. They are seeing a growing network of believers committed to reaching their own communities. This organic growth is a direct answer to prayer." }, "familyPhoto": "Suficiencia.png" },
+                { "missionaryFamily": "TAGARDA", "familyMembers": { "1": { "name": "Roy", "birthdate": "May 9" }, "2": { "name": "Shirley", "birthdate": "November 10" }, "3": { "name": "Bea Soccoro", "birthdate": "November 11" }, "4": { "name": "Zinedine Roshe", "birthdate": "July 14" }, "5": { "name": "Jasper Ray", "birthdate": "June 28" }, "6": { "name": "Shenia Clarice", "birthdate": "May 17" }, "7": { "name": "John Leroi Clarice", "birthdate": "October 24" } }, "missionField": "THAILAND", "prayerRequests": { "1": "Pray for Shirley and her children's strength and resilience.", "2": "Pray for wisdom in continuing the ministry.", "3": "Pray for financial provision for their family and ministry.", "4": "Pray for the growth of the church and new disciples." }, "updates": { "1": "Shirley and her children are doing well and continue to serve faithfully, demonstrating remarkable resilience and dedication to their calling. The ministry is seeing new growth and impact in the community, with many lives being touched and transformed by the Gospel. This progress is a testament to God's faithfulness.", "2": "They are incredibly thankful for God's provision and the unwavering support of their partners, which enables them to continue their vital work. They recently held a highly successful outreach event for children, which brought joy and hope to many young lives. The family is encouraged by the positive response they are receiving.", "3": "The family has experienced God's faithful provision for all their needs, both personal and ministry-related. Unexpected donations and consistent support have allowed them to expand their outreach efforts. They are deeply grateful for every gift that enables their work.", "4": "The church is experiencing healthy growth, with new families joining and a deepening commitment to discipleship among existing members. Several new discipleship groups have formed, fostering spiritual maturity and multiplication. The Tagarda family is excited about the vibrant spiritual life within the church." }, "familyPhoto": "Tagarda.png" },
+                { "missionaryFamily": "TINGSON", "familyMembers": { "1": { "name": "Jessie", "birthdate": "December 6" }, "2": { "name": "Shalimar", "birthdate": "July 20" }, "3": { "name": "Malaika", "birthdate": "October 11" }, "4": { "name": "Imani Ruth", "birthdate": "January 1" } }, "missionField": "TANZANIA", "prayerRequests": { "1": "Pray for effective evangelism and discipleship.", "2": "Pray for health and protection from tropical diseases.", "3": "Pray for their children's education and spiritual growth.", "4": "Pray for the training of new church planters." }, "updates": { "1": "The Tingson family is seeing many come to faith and be discipled, with new believers growing in their understanding and commitment to Christ. They are incredibly thankful for good health and God's protection from tropical diseases, which is a significant concern in their region. This divine protection allows them to continue their vital work.", "2": "Their children are thriving in their new environment and actively serving alongside their parents, demonstrating a passion for ministry. They recently launched a new church planting initiative, which is already showing promising signs of growth and reaching new communities with the Gospel. The family is excited about the potential for multiplication.", "3": "The children's education is progressing well, and they are showing remarkable spiritual growth, actively participating in church activities and outreach. They are becoming strong witnesses in their own right, influencing their peers and demonstrating a genuine love for God. This spiritual development is a joy to witness for the parents.", "4": "The training of new church planters is yielding significant fruit, with several individuals now confidently leading their own small groups and outreach initiatives. These indigenous leaders are crucial for the long-term sustainability and growth of the ministry. The Tingson family is investing heavily in their development." }, "familyPhoto": "Tingson.png" },
+                { "missionaryFamily": "TOLERO", "familyMembers": { "1": { "name": "Berwin", "birthdate": "September 8" }, "2": { "name": "Mary Lou Marie", "birthdate": "September 17" }, "3": { "name": "Breanne Juzeth", "birthdate": "May 31" }, "4": { "name": "Deon Deighl", "birthdate": "March 30" } }, "missionField": "THAILAND", "prayerRequests": { "1": "Pray for effective outreach to the unreached.", "2": "Pray for cultural understanding and adaptation.", "3": "Pray for their children's health and well-being.", "4": "Pray for the growth of new house churches." }, "updates": { "1": "The Tolero family is actively engaging with local communities, sharing the Gospel through various means and seeing positive responses. They are diligently working on improving their cultural understanding and adaptation, which has greatly enhanced their ability to connect with the Thai people. This intentional approach is fostering deeper relationships.", "2": "Their children are thriving and enjoying their new experiences, embracing the culture and making new friends. They recently saw a new house church planted, a significant milestone in their ministry and a testament to God's faithfulness. The family is excited about the potential for further church planting.", "3": "All family members are in good health, and the children are adjusting well to their new environment, both physically and emotionally. They are thankful for the consistent prayers for their well-being, which have sustained them through various challenges. This allows the parents to serve with greater peace of mind.", "4": "The newly planted house church is showing promising signs of growth, with new members joining and a strong sense of community developing. They are actively discipling leaders within this new fellowship, preparing them to multiply and reach others. The family is praying for a movement of house churches across Thailand." }, "familyPhoto": "Tolero.png" },
+                { "missionaryFamily": "TONOG", "familyMembers": { "1": { "name": "Rhenmark", "birthdate": "October 10" }, "2": { "name": "Jenny", "birthdate": "December 23" } }, "missionField": "THAILAND", "prayerRequests": { "1": "Pray for effective outreach to the unreached.", "2": "Pray for cultural understanding and adaptation.", "3": "Pray for their family's health and well-being.", "4": "Pray for the growth of new house churches." }, "updates": { "1": "The Tonog family is actively engaging with local communities, sharing the Gospel through various means and seeing positive responses. They are diligently working on improving their cultural understanding and adaptation, which has greatly enhanced their ability to connect with the Thai people. This intentional approach is fostering deeper relationships.", "2": "Their family is thriving and enjoying their new experiences, embracing the culture and making new friends. They recently saw a new house church planted, a significant milestone in their ministry and a testament to God's faithfulness. The family is excited about the potential for further church planting.", "3": "All family members are in good health, and the children are adjusting well to their new environment, both physically and emotionally. They are thankful for the consistent prayers for their well-being, which have sustained them through various challenges. This allows the parents to serve with greater peace of mind.", "4": "The newly planted house church is showing promising signs of growth, with new members joining and a strong sense of community developing. They are actively discipling leaders within this new fellowship, preparing them to multiply and reach others. The family is praying for a movement of house churches across Thailand." }, "familyPhoto": "Tonog.png" },
+                { "missionaryFamily": "UNAY", "familyMembers": { "1": { "name": "Rodcelle", "birthdate": "November 15" }, "2": { "name": "Crislie", "birthdate": "January 28" }, "3": { "name": "Cherish", "birthdate": "March 10" }, "4": { "name": "Courage", "birthdate": "May 23" } }, "missionField": "COLOMBIA", "prayerRequests": { "1": "Pray for effective evangelism and discipleship.", "2": "Pray for health and protection from tropical diseases.", "3": "Pray for their children's education and spiritual growth.", "4": "Pray for the training of new church planters." }, "updates": { "1": "The Unay family is seeing many come to faith and be discipled, with new believers growing in their understanding and commitment to Christ. They are incredibly thankful for good health and God's protection from tropical diseases, which is a significant concern in their region. This divine protection allows them to continue their vital work.", "2": "Their children are thriving in their new environment and actively serving alongside their parents, demonstrating a passion for ministry. They recently launched a new church planting initiative, which is already showing promising signs of growth and reaching new communities with the Gospel. The family is excited about the potential for multiplication.", "3": "The children's education is progressing well, and they are showing remarkable spiritual growth, actively participating in church activities and outreach. They are becoming strong witnesses in their own right, influencing their peers and demonstrating a genuine love for God. This spiritual development is a joy to witness for the parents.", "4": "The training of new church planters is yielding significant fruit, with several individuals now confidently leading their own small groups and outreach initiatives. These indigenous leaders are crucial for the long-term sustainability and growth of the ministry. The Unay family is investing heavily in their development." }, "familyPhoto": "Unay.png" },
+                { "missionaryFamily": "ZACAL", "familyMembers": { "1": { "name": "Raymundo", "birthdate": "March 29" }, "2": { "name": "Melanie", "birthdate": "June 18" }, "3": { "name": "Louise Anne", "birthdate": "August 16" }, "4": { "name": "Hananeel", "birthdate": "June 7" }, "5": { "name": "Abegail", "birthdate": "May 12" }, "6": { "name": "Mrcus Elezr", "birthdate": "July 1" } }, "missionField": "ARGENTINA", "prayerRequests": { "1": "Pray for effective evangelism and discipleship.", "2": "Pray for health and protection.", "3": "Pray for their children's education and spiritual growth.", "4": "Pray for the training of new church planters." }, "updates": { "1": "The Zacal family is seeing many come to faith and be discipled, with new believers growing in their understanding and commitment to Christ. They are incredibly thankful for good health and God's protection, which allows them to continue their vital work without interruption. This divine protection is a constant source of peace.", "2": "Their children are thriving in their new environment and actively serving alongside their parents, demonstrating a passion for ministry. They recently launched a new church planting initiative, which is already showing promising signs of growth and reaching new communities with the Gospel. The family is excited about the potential for multiplication.", "3": "The children's education is progressing well, and they are showing remarkable spiritual growth, actively participating in church activities and outreach. They are becoming strong witnesses in their own right, influencing their peers and demonstrating a genuine love for God. This spiritual development is a joy to witness for the parents.", "4": "The training of new church planters is yielding significant fruit, with several individuals now confidently leading their own small groups and outreach initiatives. These indigenous leaders are crucial for the long-term sustainability and growth of the ministry. The Zacal family is investing heavily in their development." }, "familyPhoto": "Zacal.png" }
+            ]
+        };
+
+        const selectElement = document.getElementById('missionaryFamilySelect');
+        const requestButton = document.getElementById('requestButton');
+        const responseMessageDiv = document.getElementById('responseMessage');
+
+        // Populate the dropdown with missionary family names
+        async function populateDropdown() {
+            try {
+                const response = await fetch('http://ibcd.atentmaker.com:1302/api/listOfMissionaries');
+                const data = await response.json();
+                const families = data.families;
+
+                const selectElement = document.getElementById('missionaryFamilySelect');
+                selectElement.innerHTML = ''; // Clear existing options
+
+                families.forEach(family => {
+                    const option = document.createElement('option');
+                    option.value = family.missionaryFamily;
+                    const familyLabel = family.missionaryFamily.padEnd(20, ' ');
+                    option.textContent = `${familyLabel} - ${family.missionField}`;
+                    selectElement.appendChild(option);
+                });
+
+                // Cache data globally for later use
+                window.missionaryData = { families }; 
+
+            } catch (err) {
+                console.error('❌ Failed to load missionary data:', err);
+                displayMessage('Could not load missionary data. Please try again later.', 'error');
+            }
+        }
+
+        function populatePreviousRequests() {
+            console.log("Populating previous requests...");
+            const historySelect = document.getElementById('previousRequestsSelect');
+            const history = JSON.parse(localStorage.getItem('requestedHistory') || '[]');
+
+            historySelect.innerHTML = ''; // Clear existing options
+
+            if (history.length === 0) {
+                const placeholder = document.createElement('option');
+                placeholder.text = 'No previous requests';
+                placeholder.disabled = true;
+                placeholder.selected = true;
+                historySelect.appendChild(placeholder);
+                return;
+            }
+
+            history.forEach(familyName => {
+                const option = document.createElement('option');
+                option.value = familyName;
+
+                const family = window.missionaryData.families.find(f => f.missionaryFamily === familyName);
+                if (family) {
+                    const familyLabel = family.missionaryFamily.padEnd(20, ' ');
+                    option.textContent = `${familyLabel} - ${family.missionField}`;
+                } else {
+                    option.textContent = familyName;
+                }
+
+                historySelect.appendChild(option);
+            });
+        }
+        // When user selects from his dropdown.
+        document.getElementById('previousRequestsSelect').addEventListener('change', function () {
+            const selectedFamily = this.value;
+
+            const familyDetails = missionaryData.families.find(
+                family => family.missionaryFamily === selectedFamily
+            );
+
+            if (!familyDetails) {
+                displayMessage(`No details found for ${selectedFamily}.`, 'error');
+                return;
+            }
+
+            let detailsHtml = `<strong>Family:</strong> ${familyDetails.missionaryFamily}<br>`;
+            detailsHtml += `<strong>Mission Field:</strong> ${familyDetails.missionField}<br><br>`;
+
+            detailsHtml += `<strong>Family Members:</strong><br>`;
+            for (const key in familyDetails.familyMembers) {
+                const member = familyDetails.familyMembers[key];
+                detailsHtml += `- ${member.name} (Born: ${member.birthdate})<br>`;
+            }
+            detailsHtml += `<br>`;
+
+            detailsHtml += `<strong>Prayer Requests:</strong><br>`;
+            for (const key in familyDetails.prayerRequests) {
+                detailsHtml += `- ${familyDetails.prayerRequests[key]}<br>`;
+            }
+            detailsHtml += `<br>`;
+
+            detailsHtml += `<strong>Recent Updates:</strong><br>`;
+            for (const key in familyDetails.updates) {
+                detailsHtml += `- ${familyDetails.updates[key]}<br>`;
+            }
+
+            displayMessage(detailsHtml, 'success');
+        });
+
+
+        // Function to display messages
+        function displayMessage(message, type = 'info') {
+            // responseMessageDiv.textContent = message;
+            responseMessageDiv.innerHTML = message;
+            responseMessageDiv.className = ''; // Clear existing classes
+            responseMessageDiv.classList.add(type); // Add new type class
+        }
+
+        // Function to check if family was already requested (within last 30 mins)
+        function hasRequested(familyName) {
+            const requestedMap = JSON.parse(localStorage.getItem('requestedFamilies') || '{}');
+            const lastRequestTime = requestedMap[familyName];
+            
+            // If requested more than 30 mins ago, allow new request 
+            if (lastRequestTime && Date.now() - lastRequestTime > 30 * 60 * 1000) {
+                delete requestedMap[familyName];
+                localStorage.setItem('requestedFamilies', JSON.stringify(requestedMap));
+                return false;
+            }
+            
+            return !!lastRequestTime;
+        }
+        // Function to mark family as requested with timestamp
+        function markRequested(familyName) {
+            const requestedMap = JSON.parse(localStorage.getItem('requestedFamilies') || '{}');
+            requestedMap[familyName] = Date.now(); // Store current timestamp
+            localStorage.setItem('requestedFamilies', JSON.stringify(requestedMap));
+
+            // Track history
+            const history = JSON.parse(localStorage.getItem('requestedHistory') || '[]');
+            if (!history.includes(familyName)) {
+                history.push(familyName);
+                localStorage.setItem('requestedHistory', JSON.stringify(history));
+            }
+        }
+
+        // Function to generate a unique ID (e.g., UUID v4)
+        // You might need to install a library like 'uuid' for a robust UUID.
+        // For a simpler, less collision-prone ID, you can use a timestamp + random string.
+        function generateUniqueId() {
+            // A simple, reasonably unique ID using timestamp and random number
+            return 'device-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+            // For a true UUID, install 'uuid' package: npm install uuid
+            // import { v4 as uuidv4 } from 'uuid';
+            // return uuidv4();
+        }
+
+        // Function to get or create device ID and manage request count
+        function getDeviceTrackingInfo() {
+            const currentTime = Date.now();
+            const fiveMinutesInMs = 5 * 60 * 1000;
+            // const threeHoursInMillis = 3 * 60 * 60 * 1000; // 3 hours in milliseconds
+            //const oneHourInMillis = 1 * 60 * 60 * 1000; // 1 hour in milliseconds
+            //const thirtyMinutesInMillis = 30 * 60 * 1000; // 30 minutes in milliseconds
+
+            let deviceId = localStorage.getItem('deviceId');
+            let requestCount = parseInt(localStorage.getItem('requestCount') || '0', 10);
+            let lastUpdated = parseInt(localStorage.getItem('lastUpdated') || '0', 10);
+            // 🧼 Auto-reset after 5 minutes of inactivity
+            if ((currentTime - lastUpdated) > fiveMinutesInMs) {
+                console.log('⏱ Resetting localStorage after 5 mins of inactivity...');
+                resetLocalStorage()
+            }
+
+            if (!deviceId) {
+                deviceId = generateUniqueId();
+                localStorage.setItem('deviceId', deviceId);
+                localStorage.setItem('lastUpdated', currentTime.toString());
+            }
+            requestCount++; // Increment for the current request
+            localStorage.setItem('requestCount', requestCount.toString());
+            localStorage.setItem('lastUpdated', currentTime.toString());
+            return { deviceId, requestCount };
+        }
+
+        // Function to reset request count (optional, if you want to provide a way to reset)
+            function resetLocalStorage() {
+                localStorage.setItem('requestCount', '0');
+                localStorage.removeItem('requestedFamilies');
+                localStorage.removeItem('requestedHistory');
+                // localStorage.removeItem('deviceId');
+                localStorage.removeItem('requestCount');
+                localStorage.removeItem('lastUpdated');
+                localStorage.clear();
+            }
+        
+        // Event listener for the button click
+        requestButton.addEventListener('click', async () => {
+            const selectedFamily = selectElement.value;
+            // console.log(selectedFamily)
+            if (!selectedFamily) {
+                displayMessage('Please select a missionary family.', 'error');
+                return;
+            }
+
+            if (hasRequested(selectedFamily)) {
+                const requestedMap = JSON.parse(localStorage.getItem('requestedFamilies') || '{}');
+                const lastRequestTime = requestedMap[selectedFamily];
+                const elapsedMillis = Date.now() - lastRequestTime;
+                const remainingMinutes = Math.ceil((5 * 60 * 1000 - elapsedMillis) / (60 * 1000)); // 5 mins it will reset the loacl storage
+                // const remainingMinutes = Math.ceil((30 * 60 * 1000 - elapsedMillis) / (60 * 1000));
+                displayMessage(`You've already requested this family. Please wait ${remainingMinutes} minutes before requesting this family again.`, 'error');
+                return;
+            }
+            
+            if (localStorage.getItem('requestCount') >= 10) {
+            alert("Wait till 5 mins before requesting another.");
+            return; // Exit the function to prevent further requests
+            }
+            displayMessage('Requesting data...', 'info');
+
+            // In a real application, you would send this to a server endpoint.
+            // For this example, we'll simulate a server response by finding the data locally.
+            try {
+
+                const { deviceId, requestCount } = getDeviceTrackingInfo();
+                // Simulate an Axios POST request to a server endpoint
+                // Replace '/api/missionary' with your actual backend endpoint
+                const response = await axios.post('/api/missionary', { familyName: selectedFamily}, {
+                headers: {
+                    'X-Device-Id': deviceId,
+                    'X-Request-Count': requestCount.toString()
+                }
+            });
+
+            // Option 2: Send in Body (If you prefer, but headers are cleaner for this)
+            /*
+            const response = await axios.post(
+                'http://<RaspberryPi-IP-Address>:4000/api/missionary',
+                {
+                    familyName: selectedFamily,
+                    deviceId: deviceId,       // Added to body
+                    requestCount: requestCount // Added to body
+                }
+            );
+            */
+
+                console.log('Server Response:', response.data); 
+                // Process the response data here
+                
+                // Simulate finding the data locally if no backend is available
+                // In a real scenario, the server would return the data.
+                const familyDetails = missionaryData.families.find(
+                    family => family.missionaryFamily === selectedFamily
+                );
+
+                // console.log(familyDetails)
+
+                if (familyDetails) {
+                    let detailsHtml = `<strong># Number On Queue:</strong> ${response.data.numberOnQueue}<br><br>`
+
+                    detailsHtml += `<strong>Family:</strong> ${familyDetails.missionaryFamily}<br>`;
+                    detailsHtml += `<strong>Mission Field:</strong> ${familyDetails.missionField}<br><br>`;
+
+                    detailsHtml += `<strong>Family Members:</strong><br>`;
+                    for (const key in familyDetails.familyMembers) {
+                        const member = familyDetails.familyMembers[key];
+                        detailsHtml += `- ${member.name} (Born: ${member.birthdate})<br>`;
+                    }
+                    detailsHtml += `<br>`;
+
+                    detailsHtml += `<strong>Prayer Requests:</strong><br>`;
+                    for (const key in familyDetails.prayerRequests) {
+                        detailsHtml += `- ${familyDetails.prayerRequests[key]}<br>`;
+                    }
+                    detailsHtml += `<br>`;
+
+                    detailsHtml += `<strong>Recent Updates:</strong><br>`;
+                    for (const key in familyDetails.updates) {
+                        detailsHtml += `- ${familyDetails.updates[key]}<br>`;
+                    }
+
+                    markRequested(selectedFamily);
+                    console.log("Marked and updating previous request dropdown...");
+                    populatePreviousRequests(); 
+                    displayMessage(detailsHtml, 'success');
+                    return response.data;
+                } else {
+                    displayMessage(`No details found for ${selectedFamily}.`, 'error');
+                    return response.data;
+                }
+
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                displayMessage('Failed to retrieve data. Please try again later.', 'error');
+            }
+        });
+
+        // Initialize the dropdown when the page loads
+        // document.addEventListener('DOMContentLoaded', populateDropdown);
+        document.addEventListener('DOMContentLoaded', () => {
+            populateDropdown();
+            populatePreviousRequests();
+        });
+    </script>
+</body>
+</html>
